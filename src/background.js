@@ -58,13 +58,6 @@ async function setArmed(tabId, value) {
   await writeArmed(armed);
 }
 
-function setBadge(tabId, armed) {
-  // Both reject when the tab is gone, which is exactly when a closed tab is
-  // being cleaned up. Nothing to do about it and nothing lost.
-  chrome.action.setBadgeText({ tabId, text: armed ? 'ON' : '' }).catch(() => {});
-  chrome.action.setBadgeBackgroundColor({ tabId, color: '#4F8CFF' }).catch(() => {});
-}
-
 async function send(tabId, message) {
   return chrome.tabs.sendMessage(tabId, message);
 }
@@ -165,7 +158,6 @@ async function forbidFraming(tabId) {
 
 async function setOff(tabId) {
   await setArmed(tabId, false);
-  setBadge(tabId, false);
   await forbidFraming(tabId);
 }
 
@@ -193,7 +185,6 @@ async function toggle(tab) {
 
   if (armed) {
     await setArmed(tabId, true);
-    setBadge(tabId, true);
   } else {
     await setOff(tabId);
   }

@@ -287,6 +287,8 @@
   gap: 8px;
   min-width: 0;
   color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
   font: 500 12.5px/1.4 var(--sans);
   letter-spacing: -0.005em;
   white-space: nowrap;

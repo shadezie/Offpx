@@ -310,7 +310,11 @@
 
     // Three columns: the name at the left edge, the controls centred in the
     // stage, the zoom at the right edge.
-    const brand = el('div', 'tb-brand');
+    const brand = el('a', 'tb-brand');
+    brand.href = 'https://offpx.com';
+    brand.target = '_blank';
+    brand.rel = 'noopener noreferrer';
+    brand.title = 'Open offpx.com';
     // Static markup from the brand kit (src/ui/logo.js), never page content.
     brand.innerHTML = DT.LOGO;
     const mid = el('div', 'tb-mid');

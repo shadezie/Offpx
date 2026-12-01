@@ -77,7 +77,7 @@ extension card, refresh the page you are testing.
 
 | Action | What happens |
 | --- | --- |
-| Toolbar icon, or `Option+Shift+I` (`Alt+Shift+I` on Windows) | Opens the panel and arms inspect mode, badge reads `ON` |
+| Toolbar icon, or `Option+Shift+I` (`Alt+Shift+I` on Windows) | Opens the panel and arms inspect mode |
 | Hover | The panel reads typography, spacing, layout and fill for whatever is under the cursor |
 | Click an element | Locks it as **A**, blue |
 | Hold `Cmd` / `Ctrl` and hover another | Shows the gap between A and it, live |
