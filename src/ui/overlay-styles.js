@@ -693,12 +693,11 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   font: 500 11px/20px var(--sans);
   text-align: center;
 }
-/* The step you are on. */
+/* The step you are on: its text comes forward; the numbers stay alike. */
 .guide li.is-now { color: var(--text); }
-.guide li.is-now .guide-n { background: var(--text); color: var(--bg); }
-.guide .guide-done { margin-top: 12px; background: var(--bg); }
+.guide .guide-done { margin-top: 12px; background: var(--text); color: var(--bg); }
 @media (hover: hover) and (pointer: fine) {
-  .guide .guide-done:hover { background: var(--hover); }
+  .guide .guide-done:hover { opacity: 0.88; }
 }
 
 .notice {
