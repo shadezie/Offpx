@@ -1,6 +1,6 @@
 # Privacy Policy — Offpx
 
-**Last updated: November 2026**
+**Last updated: December 2026**
 
 Offpx is a Chrome extension for inspecting the visual styling of web
 pages. This policy explains, plainly, what it does and does not do with your
@@ -41,7 +41,9 @@ Chrome's local storage API, entirely on your device:
 - The device size you last used on the stage
 
 Earlier versions stored the same kind of preferences under the name Design
-Tool. Offpx reads those once, so your settings carry over.
+Tool. Offpx reads those once, so your settings carry over. If you updated from
+Design Tool, it also keeps one flag, so it can tell you about the new name
+once. Closing that note removes the flag.
 
 None of this leaves your browser. It is never transmitted anywhere, and the
 developer has no access to it, no way to see it, and no copy of it.

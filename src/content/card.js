@@ -444,6 +444,9 @@
       syncChrome();
       setStatus(opts);
 
+      // Design Tool users, once, after the update that renamed it.
+      if (prefs.renamed()) body.appendChild(renamedNote());
+
       // Why device sizes are missing, when they are. Said once, at the top.
       if (opts.notice) body.appendChild(el('p', 'notice', opts.notice));
 
@@ -653,6 +656,30 @@
       list.appendChild(item);
     }
     wrap.appendChild(list);
+    return wrap;
+  }
+
+  /**
+   * "Design Tool is now Offpx." Shown to people who had 1.x, until they close
+   * it. Without it, a new name and icon appearing overnight reads like the
+   * extension was swapped for something else.
+   */
+  function renamedNote() {
+    const wrap = el('div', 'renamed');
+    wrap.appendChild(el('div', 'renamed-title', 'Design Tool is now Offpx'));
+    wrap.appendChild(
+      iconButton('renamed-close', ICONS.close, 'Dismiss', () => {
+        prefs.dismissRenamed();
+        handlers.onChange();
+      })
+    );
+    const text = el('p', 'renamed-text', 'Same tool, new name, and a lot more: device sizes, a docked panel and a fresh look. ');
+    const link = el('a', 'renamed-link', 'What\u2019s new');
+    link.href = 'https://offpx.com/changelog';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    text.appendChild(link);
+    wrap.appendChild(text);
     return wrap;
   }
 

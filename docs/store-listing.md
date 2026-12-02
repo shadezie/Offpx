@@ -3,6 +3,12 @@
 Copy for the Developer Dashboard. Keep this in sync with what is actually
 submitted, so the next release does not have to reinvent it.
 
+**2.0 ships as an update to the existing Design Tool listing**
+(item `ggnmijonbnnankhpgaiiieejmbdopbka`), not as a new item. Existing users
+keep their install, their settings and the same shortcut, and get Offpx
+automatically. Upload the 2.0.0 zip under that item, then replace the listing
+copy and images below.
+
 ---
 
 ## Store listing tab
@@ -25,6 +31,8 @@ Catch the pixel that's off, before your users do. Measure, inspect and check any
 **Detailed description**
 
 ```
+Formerly Design Tool. Same tool, new name, and a lot more.
+
 Offpx finds where the build drifted from the design.
 
 It inspects live websites: it measures spacing, reveals type, colour and layout
@@ -40,6 +48,18 @@ then family, letter spacing, transform and colour. Select one element, hold Cmd
 or Ctrl over another, and the distance between them is drawn on the page.
 Select a container and see margin and padding as nested rings, with the flex or
 grid gap stated beside them.
+
+NEW IN 2.0
+
+Design Tool is now Offpx. If you had Design Tool, you already have Offpx:
+your settings and the Option+Shift+I shortcut carry over.
+
+• A stage: the page is framed at mobile, tablet, desktop or large desktop
+  size, or any size you type, drag or rotate
+• A docked side panel in place of the floating card
+• Interact and Inspect modes, so you can use the page, then measure it
+• Measurement only while you hold Cmd or Ctrl, so a hover never gets in the way
+• A new look in light and dark, and a new name
 
 WHAT YOU GET
 
@@ -153,7 +173,9 @@ has granted access by activating the extension on that tab.
 Stores the user's own display preferences locally: the unit (px, rem or em),
 the light or dark theme, which edge the panel docks to, which panel sections
 are folded, whether the first-run steps have been seen, and the stage size last
-used. No browsing data is stored and nothing is transmitted.
+used. After an update from Design Tool 1.x it also stores one flag, so a
+one-time note about the new name can be shown and then dismissed. No browsing
+data is stored and nothing is transmitted.
 ```
 
 **Data usage disclosures**
@@ -176,7 +198,7 @@ https://github.com/shadezie/Offpx/blob/main/PRIVACY.md
 
 | Asset | Size | File |
 | --- | --- | --- |
-| Icon | 128x128 | `src/icons/icon-128.png` |
+| Icon | 128x128 | `src/icons/icon-128.png` (the mark on a Carbon tile, matching the X avatar) |
 | Screenshot 1 | 1280x800 | `docs/store/01-measure-1280x800.png` |
 | Screenshot 2 | 1280x800 | `docs/store/02-type-mobile-1280x800.png` |
 | Screenshot 3 | 1280x800 | `docs/store/04-custom-size-1280x800.png` |
@@ -213,4 +235,4 @@ Store rejects an upload whose version is not higher than the published one.
 | --- | --- |
 | 1.0.0 | First release: type styles, measurement, spacing box, units, copy |
 | 1.1.0 | Design token names, media format and aspect ratio, both sides of a measurement, folded shortcuts, Obsidian and Paper palettes |
-| 2.0.0 | Renamed Offpx. Side panel, stage with device sizes, measure on Cmd/Ctrl, new palette and type. Not yet submitted |
+| 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Not yet submitted |

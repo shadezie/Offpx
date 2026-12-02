@@ -192,6 +192,14 @@ async function toggle(tab) {
 
 chrome.action.onClicked.addListener(toggle);
 
+// Design Tool 1.x users wake up to a new name and a new icon. Leave a flag so
+// the panel can say so, once. Fresh installs never see it.
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+  if (reason !== 'update' || !previousVersion) return;
+  if (parseInt(previousVersion, 10) >= 2) return;
+  chrome.storage.local.set({ 'offpx.renamed': true }).catch(() => {});
+});
+
 // The content script turns itself off from its close button; follow it.
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'offpx:disarmed' && sender.tab?.id != null) {

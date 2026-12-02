@@ -25,7 +25,11 @@
     device: null,
   };
 
+  // Set by the worker when this install was updated from Design Tool 1.x.
+  const RENAMED_KEY = 'offpx.renamed';
+
   let state = { ...DEFAULTS };
+  let renamed = false;
   let timer = 0;
 
   function save() {
@@ -50,11 +54,27 @@
       save();
     },
 
+    /** Whether to tell a Design Tool user about the new name. */
+    renamed() {
+      return renamed;
+    },
+
+    /** The note has been read: never show it again. */
+    dismissRenamed() {
+      renamed = false;
+      try {
+        chrome.storage?.local?.remove(RENAMED_KEY);
+      } catch {
+        // Gone for this session either way.
+      }
+    },
+
     async load() {
       try {
-        const stored = await chrome.storage?.local?.get([KEY, LEGACY_KEY]);
+        const stored = await chrome.storage?.local?.get([KEY, LEGACY_KEY, RENAMED_KEY]);
         const saved = stored?.[KEY] || stored?.[LEGACY_KEY];
         if (saved) state = { ...DEFAULTS, ...saved };
+        renamed = stored?.[RENAMED_KEY] === true;
       } catch {
         // Keep the defaults.
       }

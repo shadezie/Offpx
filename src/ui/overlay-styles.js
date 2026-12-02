@@ -628,6 +628,32 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   box-shadow: var(--seg-shadow);
 }
 
+/* ---------- renamed from Design Tool ---------- */
+
+.renamed {
+  position: relative;
+  margin: 4px 14px 12px;
+  padding: 10px 36px 11px 12px;
+  border-radius: 8px;
+  background: var(--bg-raised);
+}
+.renamed .icon-btn { position: absolute; top: 4px; right: 4px; }
+.renamed-title {
+  margin-bottom: 4px;
+  color: var(--text);
+  font: 500 12.5px/1.4 var(--sans);
+}
+.renamed-text {
+  color: var(--text-2);
+  font: 400 12px/1.5 var(--sans);
+}
+.renamed-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
 /* ---------- first-run guide ---------- */
 
 .guide {
