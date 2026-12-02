@@ -656,17 +656,22 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---------- first-run guide ---------- */
 
+/* A card, like the rename note: clearly something on top of the panel that
+   can be put away, not a part of it. */
 .guide {
   position: relative;
-  padding: 4px 14px 16px;
-  border-bottom: 1px solid var(--line);
+  margin: 4px 14px 12px;
+  padding: 10px 12px 12px;
+  border-radius: 8px;
+  background: var(--bg-raised);
 }
 .guide-title {
   margin-bottom: 10px;
+  padding-right: 24px;
   color: var(--text);
-  font: 500 12px/1.4 var(--sans);
+  font: 500 12.5px/1.4 var(--sans);
 }
-.guide .icon-btn { position: absolute; top: -2px; right: 8px; }
+.guide .icon-btn { position: absolute; top: 4px; right: 4px; }
 .guide ol { list-style: none; display: grid; gap: 8px; }
 .guide li {
   display: grid;
@@ -677,11 +682,13 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   font: 400 12.5px/1.45 var(--sans);
 }
 .guide li b { color: var(--text); font-weight: 500; }
+/* On the raised card, the wells step down to the panel's own colour. */
+.guide kbd { background: var(--bg); }
 .guide-n {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: var(--bg);
   color: var(--text-2);
   font: 500 11px/20px var(--sans);
   text-align: center;
@@ -689,6 +696,10 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 /* The step you are on. */
 .guide li.is-now { color: var(--text); }
 .guide li.is-now .guide-n { background: var(--text); color: var(--bg); }
+.guide .guide-done { margin-top: 12px; background: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .guide .guide-done:hover { background: var(--hover); }
+}
 
 .notice {
   margin: 0 14px 12px;

@@ -630,13 +630,12 @@
    */
   function guide(state, hasTarget) {
     const wrap = el('div', 'guide');
+    const done = () => {
+      prefs.set('onboarded', true);
+      handlers.onChange();
+    };
     wrap.appendChild(el('div', 'guide-title', 'How it works'));
-    wrap.appendChild(
-      iconButton('guide-close', ICONS.close, 'Hide these steps', () => {
-        prefs.set('onboarded', true);
-        handlers.onChange();
-      })
-    );
+    wrap.appendChild(iconButton('guide-close', ICONS.close, 'Hide these steps', done));
     const now = state === 'armed' ? (hasTarget ? 1 : 0) : 2;
     const steps = [
       [['Hover'], ' anything on the page to read its styles.', 0],
@@ -656,6 +655,11 @@
       list.appendChild(item);
     }
     wrap.appendChild(list);
+    // Said in words as well as with the X, so nobody mistakes it for closing the tool.
+    const gotIt = el('button', 'btn guide-done', 'Got it');
+    gotIt.type = 'button';
+    gotIt.addEventListener('click', done);
+    wrap.appendChild(gotIt);
     return wrap;
   }
 
