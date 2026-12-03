@@ -9,6 +9,10 @@ keep their install, their settings and the same shortcut, and get Offpx
 automatically. Upload the 2.0.0 zip under that item, then replace the listing
 copy and images below.
 
+Every block below is pasted as it is. Keep each paragraph on one line: the
+dashboard keeps hard line breaks, so a wrapped sentence shows up broken on the
+public listing.
+
 ---
 
 ## Store listing tab
@@ -27,6 +31,9 @@ Catch the pixel that's off, before your users do. Measure, inspect and check any
 
 **Category**: Developer Tools
 **Language**: English
+**Homepage URL**: `https://offpx.com`
+**Support URL**: `https://offpx.com/support`
+**Official URL**: empty until offpx.com is verified in Google Search Console
 
 **Detailed description**
 
@@ -35,27 +42,17 @@ Formerly Design Tool. Same tool, new name, and a lot more.
 
 Offpx finds where the build drifted from the design.
 
-It inspects live websites: it measures spacing, reveals type, colour and layout
-properties, and tests responsive layouts at any screen size. It is made for
-designers and front-end teams who notice the pixel that is off.
+It inspects live websites: it measures spacing, reveals type, colour and layout properties, and tests responsive layouts at any screen size. It is made for designers and front-end teams who notice the pixel that is off.
 
-Turn it on and the page moves onto a stage beside a side panel. Pick mobile,
-tablet, desktop or large desktop, type any width and height, or drag the
-frame's edge. The page responds at that size.
+Turn it on and the page moves onto a stage beside a side panel. Pick mobile, tablet, desktop or large desktop, type any width and height, or drag the frame's edge. The page responds at that size.
 
-Hover an element and read its type: size, weight and line height up front,
-then family, letter spacing, transform and colour. Select one element, hold Cmd
-or Ctrl over another, and the distance between them is drawn on the page.
-Select a container and see margin and padding as nested rings, with the flex or
-grid gap stated beside them.
+Hover an element and read its type: size, weight and line height up front, then family, letter spacing, transform and colour. Select one element, hold Cmd or Ctrl over another, and the distance between them is drawn on the page. Select a container and see margin and padding as nested rings, with the flex or grid gap stated beside them.
 
 NEW IN 2.0
 
-Design Tool is now Offpx. If you had Design Tool, you already have Offpx:
-your settings and the Option+Shift+I shortcut carry over.
+Design Tool is now Offpx. If you had Design Tool, you already have Offpx: your settings and the Option+Shift+I shortcut carry over.
 
-• A stage: the page is framed at mobile, tablet, desktop or large desktop
-  size, or any size you type, drag or rotate
+• A stage: the page is framed at mobile, tablet, desktop or large desktop size, or any size you type, drag or rotate
 • A docked side panel in place of the floating card
 • Interact and Inspect modes, so you can use the page, then measure it
 • Measurement only while you hold Cmd or Ctrl, so a hover never gets in the way
@@ -77,46 +74,29 @@ WHAT YOU GET
 
 DESIGN TOKENS
 
-If the site is built on CSS custom properties, a colour reads as
---color-brand-600 rather than its hex, with the hex shown underneath. Copy
-either one: the token name for code, the value for Figma. Where a token can
-only be inferred by matching values, it says so.
+If the site is built on CSS custom properties, a colour reads as --color-brand-600 rather than its hex, with the hex shown underneath. Copy either one: the token name for code, the value for Figma. Where a token can only be inferred by matching values, it says so.
 
 MEDIA
 
-Hover an image or video for the format the browser chose from srcset, so a
-picture element serving WebP reports WebP. Aspect ratio is stated for the box,
-and again for the asset when the two differ, with what the box does about it:
-cropped, letterboxed or stretched. Asset scale catches a blurry upscale and a
-3x file in a 100px slot.
+Hover an image or video for the format the browser chose from srcset, so a picture element serving WebP reports WebP. Aspect ratio is stated for the box, and again for the asset when the two differ, with what the box does about it: cropped, letterboxed or stretched. Asset scale catches a blurry upscale and a 3x file in a 100px slot.
 
 BUILT FOR REAL PAGES
 
-Card grids often stretch an invisible click target over the whole card, so a
-plain hover lands on that instead of the heading. Offpx skips overlays that
-paint nothing, and holding Cmd or Ctrl before you select reaches the most
-specific element under the cursor.
+Card grids often stretch an invisible click target over the whole card, so a plain hover lands on that instead of the heading. Offpx skips overlays that paint nothing, and holding Cmd or Ctrl before you select reaches the most specific element under the cursor.
 
 rem is resolved against the page's real root font size, not an assumed 16px.
 
-Nested measurements come from the container's padding box, so a 12px padding
-with a 1px border reads as 12px, not 13px.
+Nested measurements come from the container's padding box, so a 12px padding with a 1px border reads as 12px, not 13px.
 
 PRIVACY
 
-No network requests of its own. No analytics. No accounts. Nothing is injected
-into any page until you click the toolbar icon or press the shortcut, and
-access is limited to that one tab. Your settings are stored locally and never
-leave your machine.
+No network requests of its own. No analytics. No accounts. Nothing is injected into any page until you click the toolbar icon or press the shortcut, and access is limited to that one tab. Your settings are stored locally and never leave your machine.
 
 Open source: https://github.com/shadezie/Offpx
 
 HOW TO USE IT
 
-Click the toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The
-page opens on the stage, ready to use. Switch to Inspect, hover to read an
-element, click to select it, and hold Cmd or Ctrl over another to measure.
-Esc clears the selection.
+Click the toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page opens on the stage, ready to use. Switch to Inspect, hover to read an element, click to select it, and hold Cmd or Ctrl over another to measure. Esc clears the selection.
 ```
 
 ---
@@ -126,9 +106,7 @@ Esc clears the selection.
 **Single purpose**
 
 ```
-Offpx inspects the styling of elements on the page the user is viewing,
-at the screen sizes they choose, so a designer can check typography, spacing
-and layout against their design without reading CSS.
+Offpx inspects the styling of elements on the page the user is viewing, at the screen sizes they choose, so a designer can check typography, spacing and layout against their design without reading CSS.
 ```
 
 **Permission justifications**
@@ -136,46 +114,25 @@ and layout against their design without reading CSS.
 `activeTab`
 
 ```
-The extension reads computed styles and element geometry from the page the user
-is inspecting. activeTab limits that to the single tab the user activated, and
-only after they click the toolbar icon or press the extension's shortcut. This
-is used instead of a host permission so the extension has no access to any page
-until the user explicitly asks for it.
+The extension reads computed styles and element geometry from the page the user is inspecting. activeTab limits that to the single tab the user activated, and only after they click the toolbar icon or press the extension's shortcut. This is used instead of a host permission so the extension has no access to any page until the user explicitly asks for it.
 ```
 
 `scripting`
 
 ```
-Used to inject the inspection overlay into the active tab when the user
-activates the extension. Because there is no always-on content script, this is
-the only way the tool reaches the page, and it runs only on the tab covered by
-the activeTab grant.
+Used to inject the inspection overlay into the active tab when the user activates the extension. Because there is no always-on content script, this is the only way the tool reaches the page, and it runs only on the tab covered by the activeTab grant.
 ```
 
 `declarativeNetRequestWithHostAccess`
 
 ```
-The extension shows the page the user is inspecting at mobile, tablet and
-desktop sizes by loading it into a frame beside the inspector. Many sites send
-X-Frame-Options or a frame-ancestors policy that forbids framing, which leaves
-that frame empty. While the user has the extension turned on in a tab, one
-session rule removes those two response headers from sub-frame requests in that
-tab to the tab's own host, so the page can be framed by itself. The rule is
-scoped to that tab, that host and sub-frames only, and is removed when the user
-turns the extension off. No request or response is read, stored or transmitted.
-The WithHostAccess variant is used so the rule only ever applies where the user
-has granted access by activating the extension on that tab.
+The extension shows the page the user is inspecting at mobile, tablet and desktop sizes by loading it into a frame beside the inspector. Many sites send X-Frame-Options or a Content-Security-Policy frame-ancestors directive that forbids framing, which leaves that frame empty. While the user has the extension turned on in a tab, one session rule removes the X-Frame-Options and Content-Security-Policy response headers from sub-frame requests in that tab to the tab's own host, so the page can be framed by itself. The rule is scoped to that tab, that host and sub-frames only, and is removed when the user turns the extension off or closes the tab. No request or response is read, stored or transmitted. The WithHostAccess variant is used so the rule only ever applies where the user has granted access by activating the extension on that tab.
 ```
 
 `storage`
 
 ```
-Stores the user's own display preferences locally: the unit (px, rem or em),
-the light or dark theme, which edge the panel docks to, which panel sections
-are folded, whether the first-run steps have been seen, and the stage size last
-used. After an update from Design Tool 1.x it also stores one flag, so a
-one-time note about the new name can be shown and then dismissed. No browsing
-data is stored and nothing is transmitted.
+Stores the user's own display preferences locally: the unit (px, rem or em), the light or dark theme, which edge the panel docks to, which panel sections are folded, whether the first-run steps have been seen, and the stage size last used. After an update from Design Tool 1.x it also stores one flag, so a one-time note about the new name can be shown and then dismissed. No browsing data is stored and nothing is transmitted.
 ```
 
 **Data usage disclosures**
@@ -189,7 +146,28 @@ Tick nothing. The extension collects no user data. Then certify all three:
 **Privacy policy URL** (the Web Store asks for one on every listing):
 
 ```
-https://github.com/shadezie/Offpx/blob/main/PRIVACY.md
+https://offpx.com/privacy
+```
+
+`PRIVACY.md` in this repo is the same policy. Keep the two in step.
+
+---
+
+## Access tab
+
+**Test instructions** (500 character limit, this is 486)
+
+Only reviewers see this. It walks them to the framing permission on a site
+that refuses framing, so the reason for it is obvious.
+
+```
+No login needed.
+1. Open https://github.com (it refuses framing).
+2. Click the Offpx toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page loads on a stage beside the panel.
+3. Click Mobile or Tablet to resize. Try rotate, or drag the frame edge.
+4. Click Inspect and hover text to read styles. Click one element, hold Cmd/Ctrl and hover another to measure.
+5. Click the icon again to turn it off. The framing rule is removed.
+No network requests. Settings stay local.
 ```
 
 ---
@@ -235,4 +213,4 @@ Store rejects an upload whose version is not higher than the published one.
 | --- | --- |
 | 1.0.0 | First release: type styles, measurement, spacing box, units, copy |
 | 1.1.0 | Design token names, media format and aspect ratio, both sides of a measurement, folded shortcuts, Obsidian and Paper palettes |
-| 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Not yet submitted |
+| 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Submitted for review 3 December 2026, set to publish by hand after approval |
