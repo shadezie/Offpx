@@ -487,7 +487,8 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .caption b { color: var(--text); font-weight: 500; }
 
 /* The page itself. Always its own colours: the tool's theme stops at the
-   frame's edge. White behind it, as a browser would paint. */
+   frame's edge. White behind it until the page is read, then the page's own
+   background (stage.js, matchBackground). */
 .frame {
   position: absolute;
   left: 0;

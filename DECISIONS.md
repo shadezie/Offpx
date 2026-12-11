@@ -416,15 +416,31 @@ A plain click with A locked used to set B. It now selects the clicked element
 as the new A, because with measuring moved to the key there is nothing else a
 plain click should mean.
 
-Cmd and Ctrl already meant "select through overlays". The two meanings are
-split by state: select-through while nothing is locked, measure once A is.
-Doing both at once was rejected, because the element under the cursor would
-change the moment the key went down, which is the moment you are trying to
-measure against it. With A locked, the trail and `Alt` + scroll do the fine
-picking.
+Cmd and Ctrl already meant "select through overlays". In 2.0 the two
+meanings were split by state: select-through while nothing is locked,
+measure once A is. Doing both at once was rejected, because the element under
+the cursor would change the moment the key went down, which is the moment you
+are trying to measure against it. With A locked, the trail and `Alt` + scroll
+do the fine picking.
 
 The key state is reset on window blur. Cmd+Tab away and the keyup is delivered
 to another window, so the tool would otherwise come back measuring.
+
+### 2.0.1: Option measures, Cmd or Ctrl selects through
+
+One key with two meanings, chosen by state, was a rule people had to learn,
+and it was the opposite of Figma, where Option measures and Cmd selects
+through layers. In 2.0.1 each key has one job: Option (Alt on Windows) shows
+the gap and, with a click, keeps it; Cmd or Ctrl only reaches past overlays
+before A is selected.
+
+`Option` + scroll still steps out to the parent. Holding Option to measure and
+scrolling therefore walks A up and down rather than scrolling the page. That
+was kept on purpose: stepping out to the parent mid-measure is useful.
+
+On Windows, Alt pressed and released on its own moves focus to Chrome's menu.
+While Inspect is on, the extension takes Alt's default action so that does
+not happen. Interact mode leaves Alt to the page.
 
 ### Esc clears and never closes
 

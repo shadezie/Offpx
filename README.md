@@ -80,8 +80,8 @@ extension card, refresh the page you are testing.
 | Toolbar icon, or `Option+Shift+I` (`Alt+Shift+I` on Windows) | Opens the panel and arms inspect mode |
 | Hover | The panel reads typography, spacing, layout and fill for whatever is under the cursor |
 | Click an element | Locks it as **A**, blue |
-| Hold `Cmd` / `Ctrl` and hover another | Shows the gap between A and it, live |
-| `Cmd` / `Ctrl` + click | Keeps that measurement on screen, the second element becomes **B**, amber |
+| Hold `Option` (`Alt` on Windows) and hover another | Shows the gap between A and it, live |
+| `Option` / `Alt` + click | Keeps that measurement on screen, the second element becomes **B**, amber |
 | Click another element, no key held | Selects it as the new A |
 | Hold `Cmd` / `Ctrl` with nothing locked | Reaches past overlays to the most specific element under the cursor |
 | `Option` + scroll (`Alt` on Windows), `[` / `]`, or the trail in the panel | Steps out to the parent element, or back in |

@@ -1,6 +1,6 @@
 {
   "name": "offpx",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Offpx, a Chrome extension for design QA. The extension itself has no build step and no runtime dependencies; this file exists only for the tests and build scripts.",
   "type": "module",

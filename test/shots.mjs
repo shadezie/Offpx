@@ -59,17 +59,17 @@ const pressPanel = (selector) =>
     });
   }, selector);
 
-/** Lock A, then hold the modifier over B, which is what shows a measurement. */
+/** Lock A, then hold Alt over B, which is what shows a measurement. */
 async function measure(selA, selB) {
   const [ax, ay] = await at(selA, 80, 6);
   await glide(ax, ay);
   await page.mouse.click(ax, ay);
   await page.waitForTimeout(250);
-  await page.keyboard.down('Control');
+  await page.keyboard.down('Alt');
   await glide(...(await at(selB, 80, 6)));
 }
 async function release() {
-  await page.keyboard.up('Control');
+  await page.keyboard.up('Alt');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 }

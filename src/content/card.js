@@ -14,7 +14,13 @@
   const { units, styles, spacingBox, prefs, overlay } = DT;
 
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  /** Select-through: reach an element under an overlay. */
   const MOD_KEY = IS_MAC ? 'Cmd' : 'Ctrl';
+  // Option on a Mac keyboard, Alt everywhere else. Same key, and calling it
+  // Alt on a Mac sends people looking for a key that is not labelled that.
+  const ALT_KEY = IS_MAC ? 'Option' : 'Alt';
+  /** Measure from A, as in Figma. */
+  const MEASURE_KEY = ALT_KEY;
 
   const STROKE =
     'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -606,7 +612,7 @@
     dot.className = `status-dot is-${key}`;
     text.textContent = '';
     if (key === 'lockedA') {
-      text.append('Hold ', el('kbd', null, MOD_KEY), ' and hover another element to measure.');
+      text.append('Hold ', el('kbd', null, MEASURE_KEY), ' and hover another element to measure.');
     } else if (key === 'measuring') {
       text.append('Click to keep this measurement.');
     } else if (key === 'loading') {
@@ -640,7 +646,7 @@
     const steps = [
       [['Hover'], ' anything on the page to read its styles.', 0],
       [['Click'], ' to lock it as A.', 1],
-      [['Hold ', MOD_KEY], ' and hover another element to see the gap. Click to keep it.', 2],
+      [['Hold ', MEASURE_KEY], ' and hover another element to see the gap. Click to keep it.', 2],
     ];
     const list = el('ol');
     for (const [lead, rest, index] of steps) {
@@ -869,14 +875,9 @@
     return node;
   }
 
-  // Option on a Mac keyboard, Alt everywhere else. Same key, and calling it
-  // Alt on a Mac sends people looking for a key that is not labelled that.
-  const ALT_KEY = IS_MAC ? 'Option' : 'Alt';
-
   /**
-   * Grouped by when they apply. Cmd or Ctrl does two different jobs depending
-   * on whether anything is selected, and a flat list showed the same keys
-   * twice with no way to tell why.
+   * Grouped by when they apply. Each key has one job: Cmd or Ctrl reaches
+   * under overlays, Option or Alt measures.
    */
   const SHORTCUTS = [
     [
@@ -889,8 +890,8 @@
     [
       'With A selected',
       [
-        [[MOD_KEY, 'hover'], 'Show the gap to another element'],
-        [[MOD_KEY, 'Click'], 'Keep that measurement on screen'],
+        [[MEASURE_KEY, 'hover'], 'Show the gap to another element'],
+        [[MEASURE_KEY, 'Click'], 'Keep that measurement on screen'],
         [['Esc'], 'Clear the selection'],
       ],
     ],

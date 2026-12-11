@@ -90,22 +90,26 @@
   /**
    * @param {{onMove:Function, onPick:Function, onWalk:Function, onEscape:Function,
    *          onLeave:Function, onCycleUnits:Function, onModifier:Function}} handlers
-   *   onMove and onPick receive (x, y, mod), where mod is Cmd (macOS) or Ctrl
-   *   being held. What the modifier means is the state machine's business:
-   *   select-through with nothing locked, measure once A is.
+   *   Two keys, two jobs, as in Figma. onMove receives (x, y, deep), where
+   *   deep is Cmd (macOS) or Ctrl being held: select-through. onModifier and
+   *   onPick receive whether Option (Alt elsewhere) is held: measure, and keep
+   *   the measurement.
    * @returns {Function} unbind
    */
   function bind(handlers) {
     const framed = DT.target.framed;
     let frame = 0;
     let pending = null;
-    let mod = false;
+    /** Cmd or Ctrl: reach the deepest layer under the cursor. */
+    let deep = false;
+    /** Option or Alt: measure from A. */
+    let measure = false;
 
     function schedule() {
       if (frame || !pending) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (pending) handlers.onMove(pending.x, pending.y, mod);
+        if (pending) handlers.onMove(pending.x, pending.y, deep);
       });
     }
 
@@ -114,28 +118,39 @@
 
     function onMouseMove(event) {
       if (paused()) return;
-      setMod(event.metaKey || event.ctrlKey);
+      setKeys(event);
       if (overlay.ownsEvent(event)) return;
       pending = { x: event.clientX, y: event.clientY };
       schedule();
     }
 
-    /** Pressing or releasing the modifier re-picks without needing a move. */
+    /** Pressing or releasing either key re-picks without needing a move. */
     function onModifier(event) {
-      setMod(event.metaKey || event.ctrlKey);
+      // Windows: Alt pressed and released on its own moves focus to Chrome's
+      // menu, which would take the next keystrokes away from the page. While
+      // Inspect is on, Alt is ours.
+      if (event.key === 'Alt' && !paused()) event.preventDefault();
+      setKeys(event);
     }
 
-    function setMod(next) {
-      if (next === mod) return;
-      mod = next;
-      handlers.onModifier(mod);
+    function setKeys(event) {
+      apply(event.metaKey || event.ctrlKey, event.altKey);
+    }
+
+    function apply(nextDeep, nextMeasure) {
+      if (nextDeep === deep && nextMeasure === measure) return;
+      deep = nextDeep;
+      if (nextMeasure !== measure) {
+        measure = nextMeasure;
+        handlers.onModifier(measure);
+      }
       schedule();
     }
 
     // Cmd+Tab away and the keyup lands in another window. Without this the
     // tool would come back still believing the key is down.
     function onBlur() {
-      setMod(false);
+      apply(false, false);
     }
 
     function onMouseLeave(event) {
@@ -164,7 +179,7 @@
       event.stopImmediatePropagation();
 
       if (event.type === 'click') {
-        if (!pressedOnUI) handlers.onPick(event.clientX, event.clientY, event.metaKey || event.ctrlKey);
+        if (!pressedOnUI) handlers.onPick(event.clientX, event.clientY, event.altKey);
         pressedOnUI = false;
       }
     }

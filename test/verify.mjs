@@ -232,6 +232,14 @@ await page.screenshot({ path: `${OUT}/deep-select.png` });
 await page.keyboard.up('Control');
 await page.waitForTimeout(200);
 
+// Alt measures. With nothing locked it must not reach under the scrim.
+await page.keyboard.down('Alt');
+await page.mouse.move(hScrim.x + 60, hScrim.y + 12);
+await page.waitForTimeout(300);
+check('Alt does not select through', !scrimBase.equals(await probe(scrim.at.x, scrim.at.y)));
+await page.keyboard.up('Alt');
+await page.waitForTimeout(200);
+
 // ---- panel controls ------------------------------------------------------
 const c1 = await page.locator('#c1').boundingBox();
 const c2 = await page.locator('#c2').boundingBox();
@@ -306,24 +314,31 @@ await page.waitForTimeout(250);
 await glide({ x: c2.x + 40, y: c2.y + 40 });
 check('hovering with A locked draws no dimension line', (await ask('count', '.mlabel')) === 0);
 check('and the panel shows no distance', (await ask('count', '.hero.is-measure')) === 0);
-check('the footer says which key to hold', /Hold (Cmd|Ctrl)/.test(await panelText()));
+check('the footer says which key to hold', /Hold (Option|Alt)/.test(await panelText()));
 await page.screenshot({ path: `${OUT}/locked-hover.png` });
 
+// Cmd or Ctrl is select-through only. It must not measure any more.
 await page.keyboard.down('Control');
 await page.waitForTimeout(300);
-check('holding the modifier shows the gap', (await ask('count', '.mlabel')) > 0 && (await ask('count', '.hero.is-measure')) === 1);
+check('Ctrl alone no longer measures', (await ask('count', '.mlabel')) === 0 && (await ask('count', '.hero.is-measure')) === 0);
+await page.keyboard.up('Control');
+await page.waitForTimeout(200);
+
+await page.keyboard.down('Alt');
+await page.waitForTimeout(300);
+check('holding Alt shows the gap', (await ask('count', '.mlabel')) > 0 && (await ask('count', '.hero.is-measure')) === 1);
 await page.screenshot({ path: `${OUT}/gap.png` });
 
-await page.keyboard.up('Control');
+await page.keyboard.up('Alt');
 await page.waitForTimeout(300);
 check('releasing it hides the gap again', (await ask('count', '.mlabel')) === 0);
 
-await page.keyboard.down('Control');
+await page.keyboard.down('Alt');
 await page.mouse.click(c2.x + 40, c2.y + 40);
-await page.keyboard.up('Control');
+await page.keyboard.up('Alt');
 await page.waitForTimeout(300);
 await glide({ x: 200, y: 79 });
-check('a modifier click keeps the measurement with the key released', (await ask('count', '.mlabel')) > 0);
+check('an Alt click keeps the measurement with the key released', (await ask('count', '.mlabel')) > 0);
 check('the footer confirms it was kept', (await panelText()).includes('Measurement kept'));
 
 // Esc clears. It no longer exits: one press too many used to end the session.
@@ -428,10 +443,10 @@ const titleAt = await reach('#title', 60, 20);
 await glide(titleAt);
 await page.mouse.click(titleAt.x, titleAt.y);
 await page.waitForTimeout(250);
-await page.keyboard.down('Control');
+await page.keyboard.down('Alt');
 await glide(await reach('#c1', 40, 40));
 const pairCard = await panelText();
-await page.keyboard.up('Control');
+await page.keyboard.up('Alt');
 check('the measurement names both elements', pairCard.includes('h1#title') && pairCard.includes('.card'), pairCard.slice(0, 160));
 check('the text side shows its type spec', pairCard.includes('Size') && pairCard.includes('Weight'));
 check('the box side shows width and height', /W[\d.]/.test(pairCard) && /H[\d.]/.test(pairCard));

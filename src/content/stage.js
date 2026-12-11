@@ -342,6 +342,67 @@
   }
 
   /**
+   * Paint the frame in the page's own background colour.
+   *
+   * Whatever the browser has not drawn yet shows the frame behind the page:
+   * the part of a scaled page scrolled into view before it is painted, and
+   * the page while it lays itself out again on every step of an edge drag.
+   * A fixed white made that a white flash on dark sites, for one frame:
+   * plain to see on a 120Hz screen, invisible in a screen share. In the
+   * page's colour, it never shows. Pages that switch theme are followed.
+   */
+  let backgroundWatch = null;
+
+  function matchBackground(doc, win) {
+    backgroundWatch?.();
+    backgroundWatch = null;
+    const read = () => {
+      if (!nodes) return;
+      try {
+        const clear = (c) => !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);
+        let colour = win.getComputedStyle(doc.documentElement).backgroundColor;
+        if (clear(colour) && doc.body) colour = win.getComputedStyle(doc.body).backgroundColor;
+        if (clear(colour)) {
+          // No colour set: the browser paints its own canvas, white unless
+          // the page asks for a dark scheme.
+          const scheme = win.getComputedStyle(doc.documentElement).colorScheme || '';
+          const dark = /dark/.test(scheme) && (!/light/.test(scheme) || win.matchMedia('(prefers-color-scheme: dark)').matches);
+          colour = dark ? '#121212' : '#fff';
+        }
+        nodes.frame.style.backgroundColor = colour;
+      } catch {
+        // Keep the last colour.
+      }
+    };
+    let queued = 0;
+    const later = () => {
+      if (queued) return;
+      queued = win.requestAnimationFrame(() => {
+        queued = 0;
+        read();
+      });
+    };
+    read();
+    try {
+      const observer = new win.MutationObserver(later);
+      const watchAttrs = { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-mode'] };
+      observer.observe(doc.documentElement, watchAttrs);
+      if (doc.body) observer.observe(doc.body, watchAttrs);
+      // A theme switch often fades its background: read again when it lands.
+      doc.addEventListener('transitionend', later, true);
+      const scheme = win.matchMedia('(prefers-color-scheme: dark)');
+      scheme.addEventListener('change', later);
+      backgroundWatch = () => {
+        observer.disconnect();
+        doc.removeEventListener('transitionend', later, true);
+        scheme.removeEventListener('change', later);
+      };
+    } catch {
+      // A page we cannot observe keeps the colour it had on arrival.
+    }
+  }
+
+  /**
    * A handle on the frame's edge: drag to set that dimension, the way
    * DevTools does it. One on the right edge for width, one on the bottom for
    * height.
@@ -387,13 +448,29 @@
       }
       nodes.stage.setAttribute('data-dragging', key);
     });
+    // A high-rate mouse sends several moves per screen refresh, and each one
+    // made the page lay itself out again. One resize per frame is all that
+    // can be seen.
+    let wanted = null;
+    let frame = 0;
     grip.addEventListener('pointermove', (event) => {
       if (!from) return;
       const travel = (wide ? event.clientX : event.clientY) - from.at;
-      setSize(from.size + (travel * 2) / from.zoom);
+      wanted = from.size + (travel * 2) / from.zoom;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (wanted !== null) setSize(wanted);
+      });
     });
     const end = () => {
       if (!from) return;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        if (wanted !== null) setSize(wanted);
+      }
+      wanted = null;
       from = null;
       nodes?.stage.removeAttribute('data-dragging');
       prefs.set('device', { ...size });
@@ -444,6 +521,8 @@
     timer = 0;
     poll = 0;
     currentDoc = null;
+    backgroundWatch?.();
+    backgroundWatch = null;
     window.removeEventListener('resize', layout);
     if (nodes) {
       nodes.stage.remove();
@@ -498,6 +577,7 @@
     }
     win.addEventListener('resize', () => callbacks?.onResize());
     hideScrollbar(doc);
+    matchBackground(doc, win);
     nodes.stage.removeAttribute('data-loading');
     callbacks.onTarget(win, doc, { notice: null, framed: true, interact });
   }

@@ -204,12 +204,11 @@
 
   // ------------------------------------------------------------ interactions
 
-  function onMove(x, y, mod) {
+  function onMove(x, y, deep) {
     cursor = { x, y };
-    // Select-through only applies while nothing is locked. Once A is, the
-    // same key means "measure", and re-picking under it would swap the
-    // element being measured the moment the key went down.
-    const found = inspect.pick(x, y, mod && state === 'armed');
+    // Select-through (Cmd or Ctrl) is for choosing A. Once A is locked,
+    // measuring is Option or Alt, and the hover follows the plain pointer.
+    const found = inspect.pick(x, y, deep && state === 'armed');
     if (found && found !== hoverEl) hoverEl = found;
   }
 
@@ -217,7 +216,7 @@
     modifier = mod;
   }
 
-  function onPick(x, y, mod) {
+  function onPick(x, y, measureKey) {
     const target = hoverEl || inspect.pick(x, y);
     if (!target) return;
 
@@ -228,8 +227,8 @@
         setState('armed');
         return;
       }
-      // With the modifier held the click keeps the measurement on screen.
-      if (mod) {
+      // With Option or Alt held the click keeps the measurement on screen.
+      if (measureKey) {
         elB = target;
         setState('lockedAB');
         // They have now done the whole flow once; the steps can go.

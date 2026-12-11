@@ -46,7 +46,7 @@ It inspects live websites: it measures spacing, reveals type, colour and layout 
 
 Turn it on and the page moves onto a stage beside a side panel. Pick mobile, tablet, desktop or large desktop, type any width and height, or drag the frame's edge. The page responds at that size.
 
-Hover an element and read its type: size, weight and line height up front, then family, letter spacing, transform and colour. Select one element, hold Cmd or Ctrl over another, and the distance between them is drawn on the page. Select a container and see margin and padding as nested rings, with the flex or grid gap stated beside them.
+Hover an element and read its type: size, weight and line height up front, then family, letter spacing, transform and colour. Select one element, hold Option (Alt on Windows) over another, and the distance between them is drawn on the page. Select a container and see margin and padding as nested rings, with the flex or grid gap stated beside them.
 
 NEW IN 2.0
 
@@ -55,7 +55,7 @@ Design Tool is now Offpx. If you had Design Tool, you already have Offpx: your s
 • A stage: the page is framed at mobile, tablet, desktop or large desktop size, or any size you type, drag or rotate
 • A docked side panel in place of the floating card
 • Interact and Inspect modes, so you can use the page, then measure it
-• Measurement only while you hold Cmd or Ctrl, so a hover never gets in the way
+• Measurement only while you hold Option (Alt on Windows), so a hover never gets in the way
 • A new look in light and dark, and a new name
 
 WHAT YOU GET
@@ -96,7 +96,7 @@ Open source: https://github.com/shadezie/Offpx
 
 HOW TO USE IT
 
-Click the toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page opens on the stage, ready to use. Switch to Inspect, hover to read an element, click to select it, and hold Cmd or Ctrl over another to measure. Esc clears the selection.
+Click the toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page opens on the stage, ready to use. Switch to Inspect, hover to read an element, click to select it, and hold Option (Alt on Windows) over another to measure. Esc clears the selection.
 ```
 
 ---
@@ -165,7 +165,7 @@ No login needed.
 1. Open https://github.com (it refuses framing).
 2. Click the Offpx toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page loads on a stage beside the panel.
 3. Click Mobile or Tablet to resize. Try rotate, or drag the frame edge.
-4. Click Inspect and hover text to read styles. Click one element, hold Cmd/Ctrl and hover another to measure.
+4. Click Inspect and hover text to read styles. Click one element, hold Option/Alt and hover another to measure.
 5. Click the icon again to turn it off. The framing rule is removed.
 No network requests. Settings stay local.
 ```
@@ -213,4 +213,5 @@ Store rejects an upload whose version is not higher than the published one.
 | --- | --- |
 | 1.0.0 | First release: type styles, measurement, spacing box, units, copy |
 | 1.1.0 | Design token names, media format and aspect ratio, both sides of a measurement, folded shortcuts, Obsidian and Paper palettes |
-| 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Submitted for review 3 December 2026, set to publish by hand after approval |
+| 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Published 7 December 2026 |
+| 2.0.1 | Measure with Option (Alt on Windows); Cmd or Ctrl only selects through overlays. The stage frame takes the page's own background, so dark sites no longer flash white while scrolling or resizing. Smoother edge drag |

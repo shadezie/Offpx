@@ -341,7 +341,7 @@ hover. `aria-pressed` carries the state.
   version of that was wrong somewhere: following the cursor it could not be
   reached, choosing a corner it wandered, and fixed in a corner it still
   covered a quarter of the page and changed height on every hover.
-- **A measurement appears only while Cmd or Ctrl is held.** With A locked,
+- **A measurement appears only while Option (Alt on Windows) is held.** With A locked,
   hovering shows a dashed outline of what a click would select. Hold the key
   and that element becomes B, with the gap drawn. Click with the key held to
   keep it.
@@ -372,7 +372,7 @@ What moves is decided by how often it happens.
 | A control is pressed | Often | Scales to 0.97 for 140ms |
 | A value is copied | Often | Fills with `--ok` at once, fades back |
 | Hover highlight, dimension lines, panel contents | Many times a second | **Never animates** |
-| Measurement appears on Cmd / Ctrl | Keyboard, constantly | **Never animates** |
+| Measurement appears on Option / Alt | Keyboard, constantly | **Never animates** |
 
 The last two are the rule that matters. Anything that follows the mouse or a
 held key has to be instant, or the tool feels like it is lagging behind your

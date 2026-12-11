@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Offpx",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Design QA for the live web. Measure spacing, read type and layout, and check any site at mobile, tablet and desktop sizes.",
   "permissions": [
     "activeTab",

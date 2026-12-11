@@ -127,6 +127,12 @@ const ask = (kind, arg) =>
           }
           if (kind === 'pressed') return root.querySelector('.seg [aria-pressed="true"]')?.textContent;
           if (kind === 'animations') return root.querySelector('.turn')?.getAnimations().length ?? 0;
+          if (kind === 'backdrop') {
+            const f = root.querySelector('.frame');
+            const d = f.contentDocument;
+            const css = (n) => (n ? d.defaultView.getComputedStyle(n).backgroundColor : '');
+            return { frame: f.style.backgroundColor, html: css(d.documentElement), body: css(d.body) };
+          }
           if (kind === 'frame') {
             if (!frame?.contentWindow) return null;
             const win = frame.contentWindow;
@@ -227,20 +233,26 @@ await press('.mode-inspect');
 await glide(await point('#hero-title', 120, 24));
 check('hovering inside the frame reads the element', (await ask('text')).includes('h1#hero-title'));
 
+// Unpainted parts of the page show the frame behind it. In a fixed white that
+// was a one-frame white flash on dark pages while scrolling or resizing.
+const backdrop = await ask('backdrop');
+const pageColour = /rgba\(.*,\s*0\)|transparent/.test(backdrop.html) ? backdrop.body : backdrop.html;
+check('the frame is painted in the page\'s own background', !!backdrop.frame && (backdrop.frame === pageColour || /rgba\(.*,\s*0\)|transparent/.test(pageColour)), JSON.stringify(backdrop));
+
 const a = await point('#card-a', 80, 6);
 await glide(a);
 await page.mouse.click(a.x, a.y);
 await page.waitForTimeout(250);
 await glide(await point('#card-b', 80, 6));
 check('no measurement without the modifier', (await ask('count', '.hero.is-measure')) === 0);
-await page.keyboard.down('Control');
+await page.keyboard.down('Alt');
 await page.waitForTimeout(300);
 const measured = await ask('text');
-check('the modifier measures inside the frame', (await ask('count', '.hero.is-measure')) === 1 && measured.includes('24'), measured.slice(0, 80));
+check('Alt measures inside the frame', (await ask('count', '.hero.is-measure')) === 1 && measured.includes('24'), measured.slice(0, 80));
 await page.screenshot({ path: `${OUT}/stage-measure-dark.png` });
 const b = await point('#card-b', 80, 6);
 await page.mouse.click(b.x, b.y);
-await page.keyboard.up('Control');
+await page.keyboard.up('Alt');
 await page.waitForTimeout(250);
 
 // Reaching for the panel must not empty it: the pointer leaves the frame on the way.
