@@ -899,6 +899,7 @@
       'Any time',
       [
         [[ALT_KEY, 'scroll'], 'Step out to the parent, or back in'],
+        [[MOD_KEY, 'scroll'], 'Zoom the frame, or pinch'],
         [['U'], 'Switch px / rem / em'],
       ],
     ],

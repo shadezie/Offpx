@@ -163,7 +163,7 @@ const ask = (kind, arg) =>
             const zoom = box.width / frame.offsetWidth;
             const el = frame.contentDocument.querySelector(arg.selector);
             if (!el) return null;
-            el.scrollIntoView({ block: 'center' });
+            if (!arg.still) el.scrollIntoView({ block: 'center' });
             const e = el.getBoundingClientRect();
             return { x: box.x + (e.x + arg.dx) * zoom, y: box.y + (e.y + arg.dy) * zoom };
           }
@@ -383,6 +383,47 @@ await page.mouse.up();
 await page.waitForTimeout(200);
 const pulled = await ask('frame');
 check('dragging the corner zooms and leaves the size alone', pulled.zoom > before.zoom + 0.05 && pulled.innerWidth === 390, JSON.stringify([before, pulled]));
+
+// Pinch arrives as a wheel event with ctrlKey, over the page or beside it.
+await ask('press', '[data-device="tablet"]');
+await ask('press', '[data-device="mobile"]');
+await page.waitForTimeout(400);
+const start = await ask('frame');
+const spot = await point('#hero-title', 60, 20);
+await page.mouse.move(spot.x, spot.y);
+await page.keyboard.down('Control');
+for (let i = 0; i < 6; i += 1) {
+  await page.mouse.wheel(0, -20);
+  await page.waitForTimeout(40);
+}
+await page.waitForTimeout(200);
+const pinched = await ask('frame');
+check('pinching over the page zooms the frame', pinched.zoom > start.zoom * 1.5 && pinched.innerWidth === 390, JSON.stringify([start, pinched]));
+check('and not the browser tab', (await page.evaluate(() => window.innerWidth)) === page.viewportSize().width);
+// Zoomed far enough to pan both ways, the point under the pointer holds still.
+for (let i = 0; i < 6; i += 1) {
+  await page.mouse.wheel(0, -20);
+  await page.waitForTimeout(40);
+}
+// Measured as they lie: the helper would otherwise pan the stage to them.
+const where = { selector: '#hero-title', dx: 60, dy: 20, still: true };
+const held = await ask('point', where);
+await page.mouse.move(held.x, held.y);
+await page.mouse.wheel(0, 10);
+await page.waitForTimeout(200);
+const kept = await ask('point', where);
+check('it zooms towards the pointer', Math.abs(kept.x - held.x) < 3 && Math.abs(kept.y - held.y) < 3, JSON.stringify([held, kept]));
+const beside = await ask('rect', '.view');
+const wide = (await ask('frame')).zoom;
+await page.mouse.move(beside.cx - beside.width / 2 + 6, beside.cy);
+await page.mouse.wheel(0, 20);
+await page.waitForTimeout(200);
+check('pinching beside the frame works too', (await ask('frame')).zoom < wide);
+await page.keyboard.up('Control');
+const steady = (await ask('frame')).zoom;
+await page.mouse.wheel(0, 20);
+await page.waitForTimeout(150);
+check('plain scrolling never zooms', (await ask('frame')).zoom === steady);
 await ask('press', '[data-device="fit"]');
 await page.waitForTimeout(300);
 check('and Fit is 100% again', (await ask('frame')).zoom === 1);

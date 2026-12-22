@@ -432,6 +432,8 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
    the handles reachable at the ends. */
 .view[data-over] {
   overflow: auto;
+  /* Zooming places the scroll itself; the browser's correction fights it. */
+  overflow-anchor: none;
   padding: 40px 28px 28px;
   scrollbar-width: thin;
   scrollbar-color: var(--text-3) transparent;

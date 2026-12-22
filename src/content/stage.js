@@ -181,6 +181,49 @@
     view.scrollTop = atTop ? 0 : midY * view.scrollHeight - view.clientHeight / 2;
   }
 
+  let pinch = null;
+
+  /**
+   * Pinch, or Cmd / Ctrl + scroll: zoom towards the pointer. A trackpad pinch
+   * reaches the page as a wheel event with ctrlKey set, so both arrive here.
+   * Heard on the stage and inside the frame, where it would otherwise zoom
+   * the whole browser tab.
+   */
+  function onZoomWheel(event) {
+    if (!nodes || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const pixels = event.deltaMode === 0 ? event.deltaY : event.deltaY * 16;
+    // A pinch sends many small steps, a mouse wheel one of 100 or more.
+    const factor = Math.exp(-Math.max(-20, Math.min(20, pixels)) * 0.01);
+    let { clientX: x, clientY: y } = event;
+    if (event.view && event.view !== window) {
+      const box = nodes.frame.getBoundingClientRect();
+      x = box.left + x * shown;
+      y = box.top + y * shown;
+    }
+    if (pinch) {
+      pinch = { ...pinch, factor: pinch.factor * factor, x, y };
+      return;
+    }
+    pinch = { factor, x, y };
+    requestAnimationFrame(() => {
+      const move = pinch;
+      pinch = null;
+      if (!nodes || !move) return;
+      const { view, frame } = nodes;
+      const before = frame.getBoundingClientRect();
+      const px = (move.x - before.left) / shown;
+      const py = (move.y - before.top) / shown;
+      size.zoom = clampZoom(shown * move.factor);
+      commit();
+      // Pan so the same point of the page is still under the pointer.
+      const after = frame.getBoundingClientRect();
+      view.scrollLeft += after.left + px * shown - move.x;
+      view.scrollTop += after.top + py * shown - move.y;
+    });
+  }
+
   /** To the next stop in that direction, from wherever the zoom is now. */
   function stepZoom(direction) {
     const next = direction > 0
@@ -726,6 +769,7 @@
       }
     }
     win.addEventListener('resize', () => callbacks?.onResize());
+    win.addEventListener('wheel', onZoomWheel, { capture: true, passive: false });
     hideScrollbar(doc);
     matchBackground(doc, win);
     nodes.stage.removeAttribute('data-loading');
@@ -814,6 +858,7 @@
       fit.append(caption, turn, gripX, gripY, gripZ);
       view.appendChild(fit);
       stage.append(controls.bar, view);
+      stage.addEventListener('wheel', onZoomWheel, { passive: false });
 
       nodes = { stage, view, fit, frame, caption, turn, gripX, gripY, gripZ, ...controls };
       overlay.setMode('arena');
