@@ -21,7 +21,8 @@
     folds: {},
     /** true once a measurement has been kept, or the steps were dismissed */
     onboarded: false,
-    /** {cls, w, h}: the stage size last used. cls is a device class or 'fit' */
+    /** {cls, w, h, zoom}: the stage size last used. cls is a device class or
+        'fit'; zoom is a scale, or null for automatic */
     device: null,
   };
 

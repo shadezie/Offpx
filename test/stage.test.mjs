@@ -127,6 +127,18 @@ const ask = (kind, arg) =>
           }
           if (kind === 'pressed') return root.querySelector('.seg [aria-pressed="true"]')?.textContent;
           if (kind === 'animations') return root.querySelector('.turn')?.getAnimations().length ?? 0;
+          if (kind === 'textOf') return root.querySelector(arg)?.textContent;
+          if (kind === 'press') return root.querySelector(arg).click();
+          if (kind === 'pan') {
+            const v = root.querySelector('.view');
+            const f = root.querySelector('.frame');
+            v.scrollTo(0, 0);
+            const top = f.getBoundingClientRect().top - v.getBoundingClientRect().top;
+            v.scrollTo(99999, 99999);
+            const bottom = v.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom;
+            v.scrollTo(0, 0);
+            return { ok: top > 0 && bottom > 0, top, bottom };
+          }
           if (kind === 'backdrop') {
             const f = root.querySelector('.frame');
             const d = f.contentDocument;
@@ -337,6 +349,43 @@ check('and the size list reads Custom', (await ask('selected')) === 'Custom');
 
 await press('[data-device="fit"]');
 check('Fit returns to 100%', (await ask('frame')).zoom === 1);
+
+// ---- zoom ----------------------------------------------------------------
+// The frame is drawn bigger; the page must not notice.
+await ask('press', '[data-device="mobile"]');
+await page.waitForTimeout(400);
+const plain = await ask('frame');
+for (let i = 0; i < 12 && (await ask('frame')).zoom < 1.99; i += 1) await ask('press', '.zoom-in');
+await page.waitForTimeout(300);
+const doubled = await ask('frame');
+check('zooming in draws the frame at 200%', Math.abs(doubled.zoom - 2) < 0.01, JSON.stringify(doubled));
+check('and the page keeps its breakpoint', doubled.innerWidth === 390 && plain.innerWidth === 390, JSON.stringify(doubled));
+check('the toolbar says so', (await ask('textOf', '.zoom-label')) === '200%');
+check('a frame bigger than the stage can be panned', (await ask('pan')).ok, JSON.stringify(await ask('pan')));
+await page.screenshot({ path: `${OUT}/stage-zoom-200.png` });
+const big = await point('#hero-title', 20, 10);
+await glide(big);
+check('hovering still hits the right element at 200%', (await ask('text')).includes('h1#hero-title'));
+await ask('press', '.rotate');
+await page.waitForTimeout(700);
+check('rotating keeps the zoom', Math.abs((await ask('frame')).zoom - 2) < 0.01);
+await ask('press', '[data-device="tablet"]');
+await page.waitForTimeout(400);
+check('another class starts from automatic', (await ask('frame')).zoom <= 1);
+await ask('press', '[data-device="mobile"]');
+await page.waitForTimeout(400);
+const corner = await ask('rect', '.grip-z');
+const before = await ask('frame');
+await page.mouse.move(corner.cx, corner.cy);
+await page.mouse.down();
+await page.mouse.move(corner.cx + 60, corner.cy + 60, { steps: 8 });
+await page.mouse.up();
+await page.waitForTimeout(200);
+const pulled = await ask('frame');
+check('dragging the corner zooms and leaves the size alone', pulled.zoom > before.zoom + 0.05 && pulled.innerWidth === 390, JSON.stringify([before, pulled]));
+await ask('press', '[data-device="fit"]');
+await page.waitForTimeout(300);
+check('and Fit is 100% again', (await ask('frame')).zoom === 1);
 
 // ---- interact mode --------------------------------------------------------
 await press('.mode-interact');

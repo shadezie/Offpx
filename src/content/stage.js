@@ -82,6 +82,10 @@
   };
   const MIN = 240;
   const MAX = 3840;
+  /** What the zoom list offers, and what minus and plus step through. */
+  const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  const ZOOM_MIN = ZOOMS[0];
+  const ZOOM_MAX = ZOOMS[ZOOMS.length - 1];
   /** How long a frame gets to start answering at all. */
   const LOAD_TIMEOUT = 20000;
 
@@ -93,6 +97,8 @@
     tablet: `<svg ${STROKE}><rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M11 18h2"/></svg>`,
     desktop: `<svg ${STROKE}><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg>`,
     large: `<svg ${STROKE}><rect x="1.5" y="5" width="21" height="11" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
+    minus: `<svg ${STROKE}><path d="M6 12h12"/></svg>`,
+    plus: `<svg ${STROKE}><path d="M6 12h12M12 6v12"/></svg>`,
     rotate: `<svg ${STROKE}><rect x="8" y="8" width="8" height="13" rx="2"/><path d="M4 9a8 8 0 0 1 8-6h2M12 1l2 2-2 2"/></svg>`,
   };
 
@@ -106,7 +112,11 @@
   let callbacks = null;
   // index is which named size in the class was picked. Several devices share
   // a size, so the dimensions alone cannot say which name to show.
-  let size = { cls: 'fit', w: 0, h: 0, index: 0 };
+  // zoom is the scale the user picked, or null for the automatic one.
+  let size = { cls: 'fit', w: 0, h: 0, index: 0, zoom: null };
+  /** The scale on screen now, and whether the frame outgrows the stage. */
+  let shown = 1;
+  let over = { x: false, y: false };
   let timer = 0;
   let poll = 0;
   // Interact is where the stage opens: the page works as usual until the user
@@ -147,7 +157,42 @@
     return width <= 560 ? 'mobile' : width <= 1100 ? 'tablet' : width <= 1700 ? 'desktop' : 'large';
   }
 
+  function clampZoom(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, n)) : null;
+  }
+
+  /**
+   * Draw the frame bigger or smaller. The page inside keeps its size, so the
+   * breakpoint does not move: only the picture of it does.
+   * @param {number|null} next a scale, or null to go back to automatic
+   */
+  function setZoom(next) {
+    if (!nodes) return;
+    const { view } = nodes;
+    // Hold the middle of what was on screen. A view still at its top stays
+    // there, so zooming a phone does not jump past its header.
+    const midX = (view.scrollLeft + view.clientWidth / 2) / view.scrollWidth;
+    const midY = (view.scrollTop + view.clientHeight / 2) / view.scrollHeight;
+    const atTop = view.scrollTop === 0;
+    size.zoom = next === null ? null : clampZoom(next);
+    commit();
+    view.scrollLeft = midX * view.scrollWidth - view.clientWidth / 2;
+    view.scrollTop = atTop ? 0 : midY * view.scrollHeight - view.clientHeight / 2;
+  }
+
+  /** To the next stop in that direction, from wherever the zoom is now. */
+  function stepZoom(direction) {
+    const next = direction > 0
+      ? ZOOMS.find((z) => z > shown + 0.005)
+      : ZOOMS.findLast((z) => z < shown - 0.005);
+    if (next) setZoom(next);
+  }
+
   function choose(cls, index = 0) {
+    // A zoom picked for a phone is far too much for a desktop. Another phone
+    // keeps it; another class starts from automatic.
+    if (cls !== size.cls) size.zoom = null;
     size.cls = cls;
     size.index = index;
     if (cls !== 'fit') [size.w, size.h] = DEVICES[cls].sizes[index];
@@ -165,25 +210,35 @@
   }
 
   /**
-   * Size the frame and scale it to fit.
+   * Size the frame and scale it.
    *
    * The iframe is always laid out at the true size and scaled with a
    * transform, so the page inside sees real pixels however small it is drawn.
    * Fit is the largest size the stage can show at 100%.
+   *
+   * Left alone, the scale is 100%, or less when the size does not fit. A zoom
+   * the user picked wins over that, and a frame that outgrows the stage can
+   * then be panned.
    */
   function layout() {
     if (!nodes) return;
-    const { view, fit, frame, caption, list, width, height, rotate, zoomRead, deviceButtons } = nodes;
+    const { view, fit, frame, caption, list, width, height, rotate, deviceButtons } = nodes;
+    const { zoomLabel, zoomList, zoomIn, zoomOut } = nodes;
     const isFit = size.cls === 'fit';
     // Room around the frame, and above it for the caption.
-    const availW = Math.max(MIN, view.clientWidth - 56);
-    const availH = Math.max(MIN, view.clientHeight - 84);
+    // The outer size, which scrollbars do not change.
+    const availW = Math.max(MIN, view.offsetWidth - 56);
+    const availH = Math.max(MIN, view.offsetHeight - 84);
     if (isFit) {
       size.w = availW;
       size.h = availH;
     }
     const { w, h } = size;
-    const zoom = Math.min(1, availW / w, availH / h);
+    const auto = Math.min(1, availW / w, availH / h);
+    const zoom = size.zoom ?? auto;
+    shown = zoom;
+    over = { x: Math.round(w * zoom) > Math.ceil(availW), y: Math.round(h * zoom) > Math.ceil(availH) };
+    view.toggleAttribute('data-over', over.x || over.y);
 
     fit.style.width = `${Math.round(w * zoom)}px`;
     fit.style.height = `${Math.round(h * zoom)}px`;
@@ -214,7 +269,15 @@
     nodes.gripX.setAttribute('aria-valuenow', String(w));
     nodes.gripY.setAttribute('aria-valuenow', String(h));
     rotate.disabled = isFit;
-    zoomRead.textContent = percent;
+    zoomLabel.textContent = percent;
+    zoomList.textContent = '';
+    zoomList.add(new Option(`Auto · ${Math.round(auto * 100)}%`, 'auto', false, size.zoom === null));
+    const stop = size.zoom === null ? -1 : ZOOMS.findIndex((z) => Math.abs(z - zoom) < 0.005);
+    ZOOMS.forEach((z, index) => zoomList.add(new Option(`${z * 100}%`, String(z), false, index === stop)));
+    if (size.zoom !== null && stop === -1) zoomList.add(new Option(percent, 'custom', true, true));
+    zoomOut.disabled = zoom <= ZOOM_MIN + 0.005;
+    zoomIn.disabled = zoom >= ZOOM_MAX - 0.005;
+    nodes.gripZ.setAttribute('aria-valuenow', String(Math.round(zoom * 100)));
     caption.textContent = '';
     caption.append(el('b', null, isFit ? 'Fit' : DEVICES[size.cls].name), ` · ${w} × ${h} · ${percent}`);
     for (const node of deviceButtons) node.setAttribute('aria-pressed', String(node.dataset.device === size.cls));
@@ -305,8 +368,22 @@
       }
     }, ICONS.rotate);
 
-    const zoomRead = el('span', 'read');
-    zoomRead.title = 'How much the page is scaled down to fit';
+    const zoom = el('div', 'zoom');
+    zoom.setAttribute('role', 'group');
+    zoom.setAttribute('aria-label', 'Zoom');
+    const zoomOut = button('ibtn zoom-out', 'Zoom out', () => stepZoom(-1), ICONS.minus);
+    const zoomIn = button('ibtn zoom-in', 'Zoom in', () => stepZoom(1), ICONS.plus);
+    // The same invisible native list as the size, over a label of our own.
+    const zoomWrap = el('span', 'zoom-pick');
+    zoomWrap.title = 'Zoom the frame. The page keeps its size.';
+    const zoomLabel = el('span', 'zoom-label');
+    const zoomList = el('select', 'zoom-list');
+    zoomList.setAttribute('aria-label', 'Zoom level');
+    zoomList.addEventListener('change', () => {
+      if (zoomList.value !== 'custom') setZoom(zoomList.value === 'auto' ? null : Number(zoomList.value));
+    });
+    zoomWrap.append(zoomLabel, zoomList);
+    zoom.append(zoomOut, zoomWrap, zoomIn);
 
     // Three columns: the name at the left edge, the controls centred in the
     // stage, the zoom at the right edge.
@@ -319,8 +396,8 @@
     brand.innerHTML = DT.LOGO;
     const mid = el('div', 'tb-mid');
     mid.append(modes, devices, listWrap, dims, rotate);
-    bar.append(brand, mid, zoomRead);
-    return { bar, list, listWrap, listLabel, width, height, rotate, zoomRead, deviceButtons };
+    bar.append(brand, mid, zoom);
+    return { bar, list, listWrap, listLabel, width, height, rotate, zoomLabel, zoomList, zoomIn, zoomOut, deviceButtons };
   }
 
   /**
@@ -411,6 +488,9 @@
    * dimension changes: the size takes twice the pointer's travel, divided by
    * the zoom, and the handle stays under the cursor. Pointer capture keeps the
    * drag alive over the iframe, which would otherwise swallow every move.
+   *
+   * Zoomed past the stage's edge the frame is no longer centred on that axis:
+   * its start stays put and the edge moves the full distance.
    * @param {'w'|'h'} key
    */
   function resizeGrip(key) {
@@ -440,6 +520,7 @@
         at: wide ? event.clientX : event.clientY,
         size: size[key],
         zoom: box.width / nodes.frame.offsetWidth || 1,
+        gain: (wide ? over.x : over.y) ? 1 : 2,
       };
       try {
         grip.setPointerCapture(event.pointerId);
@@ -456,7 +537,7 @@
     grip.addEventListener('pointermove', (event) => {
       if (!from) return;
       const travel = (wide ? event.clientX : event.clientY) - from.at;
-      wanted = from.size + (travel * 2) / from.zoom;
+      wanted = from.size + (travel * from.gain) / from.zoom;
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
@@ -488,6 +569,75 @@
       else return;
       event.preventDefault();
       prefs.set('device', { ...size });
+    });
+    return grip;
+  }
+
+  /**
+   * The corner: drag to zoom. The edges change the page's size; the corner
+   * changes only how big it is drawn, along the frame's own diagonal.
+   */
+  function zoomGrip() {
+    const grip = el('div', 'grip grip-z');
+    grip.title = 'Drag to zoom';
+    grip.tabIndex = 0;
+    grip.setAttribute('role', 'slider');
+    grip.setAttribute('aria-label', 'Frame zoom');
+    grip.setAttribute('aria-valuemin', String(ZOOM_MIN * 100));
+    grip.setAttribute('aria-valuemax', String(ZOOM_MAX * 100));
+    let from = null;
+    let wanted = null;
+    let queued = 0;
+
+    const apply = () => {
+      queued = 0;
+      if (wanted === null || !nodes) return;
+      // Whole percents, and a soft catch at 100%.
+      const z = clampZoom(Math.round(wanted * 100) / 100);
+      size.zoom = Math.abs(z - 1) < 0.02 ? 1 : z;
+      layout();
+    };
+
+    grip.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      from = { x: event.clientX, y: event.clientY, w: size.w * shown, h: size.h * shown, zoom: shown, over: { ...over } };
+      try {
+        grip.setPointerCapture(event.pointerId);
+      } catch {
+        // Without capture the drag ends when the pointer crosses the frame.
+      }
+      nodes.stage.setAttribute('data-dragging', 'z');
+    });
+    grip.addEventListener('pointermove', (event) => {
+      if (!from) return;
+      const dx = (event.clientX - from.x) * (from.over.x ? 1 : 2);
+      const dy = (event.clientY - from.y) * (from.over.y ? 1 : 2);
+      const { w, h } = from;
+      wanted = Math.max(ZOOM_MIN, from.zoom * (((w + dx) * w + (h + dy) * h) / (w * w + h * h)));
+      if (!queued) queued = requestAnimationFrame(apply);
+    });
+    const end = () => {
+      if (!from) return;
+      if (queued) {
+        cancelAnimationFrame(queued);
+        apply();
+      }
+      wanted = null;
+      from = null;
+      nodes?.stage.removeAttribute('data-dragging');
+      prefs.set('device', { ...size });
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('lostpointercapture', end);
+    grip.addEventListener('dblclick', () => setZoom(null));
+
+    grip.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowUp' || event.key === 'ArrowRight') stepZoom(1);
+      else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') stepZoom(-1);
+      else return;
+      event.preventDefault();
     });
     return grip;
   }
@@ -639,8 +789,8 @@
 
       const stored = prefs.get('device');
       size = stored?.cls && (stored.cls === 'fit' || DEVICES[stored.cls])
-        ? { cls: stored.cls, w: clampSize(stored.w, 390), h: clampSize(stored.h, 844), index: Number(stored.index) || 0 }
-        : { cls: 'fit', w: 0, h: 0, index: 0 };
+        ? { cls: stored.cls, w: clampSize(stored.w, 390), h: clampSize(stored.h, 844), index: Number(stored.index) || 0, zoom: clampZoom(stored.zoom) }
+        : { cls: 'fit', w: 0, h: 0, index: 0, zoom: null };
 
       const stage = el('div', 'stage');
       stage.setAttribute('data-loading', '');
@@ -660,11 +810,12 @@
       turn.appendChild(frame);
       const gripX = resizeGrip('w');
       const gripY = resizeGrip('h');
-      fit.append(caption, turn, gripX, gripY);
+      const gripZ = zoomGrip();
+      fit.append(caption, turn, gripX, gripY, gripZ);
       view.appendChild(fit);
       stage.append(controls.bar, view);
 
-      nodes = { stage, view, fit, frame, caption, turn, gripX, gripY, ...controls };
+      nodes = { stage, view, fit, frame, caption, turn, gripX, gripY, gripZ, ...controls };
       overlay.setMode('arena');
       quietOriginal();
       overlay.layer.insertBefore(stage, overlay.panel);

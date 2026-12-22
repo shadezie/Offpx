@@ -33,45 +33,41 @@ fs.cpSync(path.join(ROOT, 'src'), path.join(OUT, 'src'), { recursive: true });
 
 // ---- manifest ------------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-manifest.name = 'Offpx (Dev)';
+manifest.name = 'Offpx-dev';
 manifest.description = `LOCAL DEV BUILD. ${manifest.description}`;
-manifest.action.default_title = 'Offpx (Dev): inspect this page (Alt+Shift+D)';
+manifest.action.default_title = 'Offpx-dev: inspect this page (Alt+Shift+D)';
 manifest.commands._execute_action.suggested_key = { default: 'Alt+Shift+D', mac: 'Alt+Shift+D' };
-manifest.commands._execute_action.description = 'Toggle Offpx (Dev) inspect mode';
+manifest.commands._execute_action.description = 'Toggle Offpx-dev inspect mode';
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
 // ---- icons ---------------------------------------------------------------
-// The toolbar sizes come from the brand kit's hand-fitted 16/20/24 drawings;
-// the larger ones from the mark itself. Every one is redrawn with the drawer
-// in Ash.
-const recolour = (svg) => svg.replaceAll(STRAY, DEV);
-const sources = {
-  16: 'offpx-icon-16.svg',
-  20: 'offpx-icon-20.svg',
-  24: 'offpx-icon-24.svg',
-  32: 'offpx-mark.svg',
-  48: 'offpx-mark.svg',
-  128: 'offpx-mark.svg',
-};
-
+// The shipped icons, pixel for pixel, with the drawer moved from Stray to Ash.
 const browser = await chromium.launch({ headless: true, channel: 'chromium' });
-for (const [size, file] of Object.entries(sources)) {
-  const svg = recolour(fs.readFileSync(path.join(ROOT, 'docs/brand', file), 'utf8'));
-  // The store icon draws the mark at 96px inside its 128px tile.
-  const art = Number(size) === 128 ? 96 : Number(size);
-  const page = await browser.newPage({
-    viewport: { width: Number(size), height: Number(size) },
-    deviceScaleFactor: 1,
-  });
-  await page.setContent(
-    `<style>html,body{margin:0;padding:0;background:transparent;display:grid;place-items:center;` +
-      `width:${size}px;height:${size}px}svg{display:block;width:${art}px;height:${art}px}</style>${svg}`
+const page = await browser.newPage();
+for (const size of [16, 20, 24, 32, 48, 128]) {
+  const file = path.join(OUT, `src/icons/icon-${size}.png`);
+  const url = await page.evaluate(
+    async ([src, from, to]) => {
+      const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const [a, b] = [rgb(from), rgb(to)];
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, img.width, img.height);
+      for (let i = 0; i < data.data.length; i += 4) {
+        // How much of this pixel is Stray: the only colour here that is not grey.
+        const part = Math.min(1, Math.max(0, (data.data[i] - data.data[i + 2] - 5) / (a[0] - a[2] - 5)));
+        for (let c = 0; c < 3; c += 1) data.data[i + c] += part * (b[c] - a[c]);
+      }
+      ctx.putImageData(data, 0, 0);
+      return canvas.toDataURL('image/png');
+    },
+    [`data:image/png;base64,${fs.readFileSync(file).toString('base64')}`, STRAY, DEV]
   );
-  await page.screenshot({
-    path: path.join(OUT, `src/icons/icon-${size}.png`),
-    omitBackground: true,
-  });
-  await page.close();
+  fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
 }
 await browser.close();
 

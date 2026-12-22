@@ -265,7 +265,10 @@
    comfortably cleared. */
 .tb-brand .logo { height: 22px; } }
 @container (max-width: 860px) { .pick { display: none; } }
-@container (max-width: 580px) { .wh, .tb .read { display: none; } }
+/* Minus and plus go before the percentage, whose list does the same job. */
+@container (max-width: 860px) { .tb .zoom .ibtn { display: none; } }
+@container (max-width: 720px) { .tb .wh { display: none; } }
+@container (max-width: 520px) { .tb .zoom { display: none; } }
 .layer[data-side="left"] .stage { left: var(--panel-w); right: 0; }
 .stage :focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 
@@ -294,7 +297,21 @@
   white-space: nowrap;
 }
 .tb-mid { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.tb .read { justify-self: end; color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.zoom { justify-self: end; display: flex; align-items: center; margin-right: -6px; }
+.zoom-pick { position: relative; min-width: 42px; padding: 5px 2px; border-radius: 6px; text-align: center; color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.zoom-pick:focus-within { outline: 2px solid var(--text); outline-offset: 1px; }
+.zoom-pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 400 13px/1.4 var(--sans);
+}
+@media (hover: hover) and (pointer: fine) {
+  .zoom-pick:hover { background: var(--hover); color: var(--text); }
+}
 
 /* The size list: a label and a chevron, with the real select laid invisibly
    over them so the platform's own list still opens. */
@@ -411,6 +428,16 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   background: radial-gradient(circle, var(--dots) 1px, transparent 1.2px) 0 0 / 18px 18px;
 }
 
+/* Zoomed past its edges, the stage pans. The padding keeps the caption and
+   the handles reachable at the ends. */
+.view[data-over] {
+  overflow: auto;
+  padding: 40px 28px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-3) transparent;
+}
+.stage[data-turning] .view { overflow: hidden; }
+
 .fit { position: relative; }
 .turn { position: absolute; inset: 0; }
 /* Its own layer for the length of the turn, so the page inside is moved as a
@@ -455,7 +482,24 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .grip-y::before, .grip-y::after { left: 14px; height: 1.5px; width: 16px; }
 .grip-y::before { top: 6px; }
 .grip-y::after { top: 9.5px; }
+/* The corner zooms: one quiet bracket, following the frame's own curve. */
+.grip-z { left: 100%; top: 100%; width: 22px; height: 22px; margin: -8px 0 0 -8px; cursor: nwse-resize; }
+.grip-z::before {
+  right: 7px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--text-3);
+  border-width: 0 1.5px 1.5px 0;
+  border-radius: 0 0 7px 0;
+  background: none;
+  transition: border-color var(--press) ease;
+}
+.grip-z::after { content: none; }
+.stage[data-dragging="z"] { cursor: nwse-resize; }
+.stage[data-dragging="z"] .grip-z::before { border-color: var(--text); }
 @media (hover: hover) and (pointer: fine) {
+  .grip-z:hover::before { border-color: var(--text); background: none !important; }
   .grip:hover::before,
   .grip:hover::after { background: var(--text); }
 }
