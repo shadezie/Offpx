@@ -484,24 +484,25 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .grip-y::before, .grip-y::after { left: 14px; height: 1.5px; width: 16px; }
 .grip-y::before { top: 6px; }
 .grip-y::after { top: 9.5px; }
-/* The corner zooms: one quiet bracket, following the frame's own curve. */
-.grip-z { left: 100%; top: 100%; width: 22px; height: 22px; margin: -8px 0 0 -8px; cursor: nwse-resize; }
-.grip-z::before {
-  right: 7px;
-  bottom: 7px;
-  width: 10px;
-  height: 10px;
-  border: solid var(--text-3);
-  border-width: 0 1.5px 1.5px 0;
-  border-radius: 0 0 7px 0;
-  background: none;
-  transition: border-color var(--press) ease;
+/* The corner zooms: the edges' two lines, turned to the diagonal. Same weight,
+   same 2px between them and same 6px off the frame, measured from its rounded
+   corner. That curve grows with the zoom (--corner, set in layout), and lies
+   0.293 of its radius inside the square corner, so the lines follow it in. */
+.grip-z {
+  left: calc(100% + 6px - var(--corner, 10px) * 0.2929);
+  top: calc(100% + 6px - var(--corner, 10px) * 0.2929);
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  cursor: nwse-resize;
 }
-.grip-z::after { content: none; }
+.grip-z::before, .grip-z::after { top: 50%; left: 50%; height: 1.5px; margin-top: -0.75px; }
+.grip-z::before { width: 16px; margin-left: -8px; transform: rotate(-45deg) translateY(-1.75px); }
+.grip-z::after { width: 8px; margin-left: -4px; transform: rotate(-45deg) translateY(1.75px); }
 .stage[data-dragging="z"] { cursor: nwse-resize; }
-.stage[data-dragging="z"] .grip-z::before { border-color: var(--text); }
+.stage[data-dragging="z"] .grip-z::before,
+.stage[data-dragging="z"] .grip-z::after { background: var(--text); }
 @media (hover: hover) and (pointer: fine) {
-  .grip-z:hover::before { border-color: var(--text); background: none !important; }
   .grip:hover::before,
   .grip:hover::after { background: var(--text); }
 }

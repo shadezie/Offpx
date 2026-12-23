@@ -285,6 +285,8 @@
 
     fit.style.width = `${Math.round(w * zoom)}px`;
     fit.style.height = `${Math.round(h * zoom)}px`;
+    // The frame's 10px corner is scaled with it; the corner handle follows.
+    fit.style.setProperty('--corner', `${10 * zoom}px`);
     frame.style.width = `${w}px`;
     frame.style.height = `${h}px`;
     frame.style.transform = zoom === 1 ? 'none' : `scale(${zoom})`;
