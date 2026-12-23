@@ -56,7 +56,7 @@ them.
 It makes no network requests of its own: the stage reloads the page you are on,
 from the same site, and that is all. It stores your unit, theme, which edge the
 panel docks to, which sections you folded, whether you have seen the first-run
-steps and the stage size you last used, locally, and nothing else.
+steps and the stage size and zoom you last used, locally, and nothing else.
 See [PRIVACY.md](PRIVACY.md).
 
 ## Install
@@ -112,11 +112,18 @@ at 100%.
 | Width × height | Type any size from 240 to 3840 |
 | Rotate | Swaps width and height |
 | Handles on the frame's right and bottom edges | Drag to set the width or the height, as in DevTools. Arrow keys nudge them |
-| Percentage, right | How far the page is scaled down to fit. Measurements are always the page's real pixels |
+| Handle on the frame's corner | Drag to zoom: the frame is drawn bigger or smaller and the page keeps its size. Double-click for Auto |
+| − percentage +, right | Zoom from 25% to 300%, or Auto. Auto is 100%, or less when the size does not fit. Measurements are always the page's real pixels |
+| Pinch, or `Cmd` / `Ctrl` + scroll | Zooms towards the pointer |
 
 A framed page has a real viewport, so media queries, `vh` units and container
 sizes all respond to the size you pick. It is a viewport, not a device: the
 user agent, touch input and pixel density stay your desktop's.
+
+Zoom changes how big the frame is drawn, never the page: a 390px phone at 200%
+is still 390px inside, so breakpoints hold and text stays sharp. A frame zoomed
+past the stage can be panned. Another device of the same kind keeps the zoom;
+switching between phone, tablet and desktop starts from Auto.
 
 The page loads a second time to get onto the stage, so anything held only in
 memory starts over: an open modal, a half-filled form. Your login carries
@@ -287,7 +294,7 @@ touching the version you actually use.
 What they would otherwise share is a name, an icon and a shortcut. `npm run
 dev` writes a `dev/` folder that fixes all three:
 
-- named **Offpx (Dev)**
+- named **Offpx-dev**
 - the mark's drawer in **Ash** instead of Stray
 - **Alt+Shift+D**, leaving Alt+Shift+I to the published build
 

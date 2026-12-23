@@ -38,7 +38,7 @@ Chrome's local storage API, entirely on your device:
 - Which edge of the window the panel docks to
 - Which sections of the panel you have folded
 - Whether you have seen the first-run steps
-- The device size you last used on the stage
+- The device size and zoom you last used on the stage
 
 Earlier versions stored the same kind of preferences under the name Design
 Tool. Offpx reads those once, so your settings carry over. If you updated from

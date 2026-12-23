@@ -559,6 +559,25 @@ Opening straight at a device size would change the page the moment the tool
 is turned on. Fit is the largest size the stage can show at 100%, so the first
 thing a user sees is their page, framed, unchanged.
 
+### 2.1: zoom draws the frame bigger, not the page
+
+Asked for from a large monitor, where a phone at 100% is a small thing in a
+big room. The frame was already laid out at its true size and scaled down
+with a transform, so zoom is the same transform with the cap lifted: the
+viewport, and so every breakpoint, stays put and text is drawn sharp at the
+new scale. Browser zoom was not an option, because it changes the viewport.
+The site's own images are only as sharp as what it serves.
+
+Auto stayed the default: 100%, or less when the size does not fit, with the
+true percentage shown. A fixed 100% would open every large desktop cropped.
+A picked zoom survives a rotate or another phone, and resets between classes,
+because 200% on a phone is far too much for a desktop.
+
+A pinch reaches the page as a wheel event with ctrlKey set, so pinch and
+Cmd / Ctrl + scroll are one thing. It is taken inside the frame too, where it
+would otherwise zoom the browser tab. The cost: a map's own pinch zoom does
+not work on the stage.
+
 ### No network throttling
 
 Asked for, and declined for the same reason as debugger emulation: it is only

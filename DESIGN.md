@@ -222,6 +222,16 @@ width, one at the middle of the bottom edge for height. Each is two short
 lines in `--text-3`, full contrast on hover and while dragging.
 Arrow keys move them by 10px, or 50 with Shift.
 
+A third handle, on the bottom-right corner, zooms. It is the same two lines
+turned to the diagonal: 1.5px thick, 2px apart, 6px off the frame's rounded
+corner at every zoom. The edges change the page's size; the corner only
+changes how big it is drawn.
+
+The zoom at the toolbar's right edge is minus, the percentage, plus. The
+percentage opens the list: Auto, then 25% to 300%. In a narrow window minus
+and plus go first, since the list does the same job. A frame that outgrows
+the stage pans.
+
 The stage opens in Interact, so the page works as it did a moment ago, and
 Inspect is chosen. The framed page's scrollbar is hidden, because a desktop
 scrollbar takes about 15px out of a 390px frame and a phone's takes none.

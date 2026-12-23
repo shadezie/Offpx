@@ -44,9 +44,14 @@ Offpx finds where the build drifted from the design.
 
 It inspects live websites: it measures spacing, reveals type, colour and layout properties, and tests responsive layouts at any screen size. It is made for designers and front-end teams who notice the pixel that is off.
 
-Turn it on and the page moves onto a stage beside a side panel. Pick mobile, tablet, desktop or large desktop, type any width and height, or drag the frame's edge. The page responds at that size.
+Turn it on and the page moves onto a stage beside a side panel. Pick mobile, tablet, desktop or large desktop, type any width and height, or drag the frame's edge. The page responds at that size. Pinch or use the zoom buttons to see the frame bigger without changing its breakpoint.
 
 Hover an element and read its type: size, weight and line height up front, then family, letter spacing, transform and colour. Select one element, hold Option (Alt on Windows) over another, and the distance between them is drawn on the page. Select a container and see margin and padding as nested rings, with the flex or grid gap stated beside them.
+
+NEW IN 2.1
+
+• Zoom the device frame from 25% to 300%, with the buttons, a pinch, or by dragging its corner
+• The page keeps its real width at every zoom, so breakpoints never move and text stays sharp
 
 NEW IN 2.0
 
@@ -61,6 +66,7 @@ Design Tool is now Offpx. If you had Design Tool, you already have Offpx: your s
 WHAT YOU GET
 
 • A stage with device sizes: mobile, tablet, desktop, large desktop, or custom
+• Zoom that makes the frame bigger, not the page wider
 • A side panel that never covers the page it is measuring
 • Type styles in a designer's vocabulary, not CSS
 • The gap between any two elements, drawn on the page, only when you ask
@@ -132,7 +138,7 @@ The extension shows the page the user is inspecting at mobile, tablet and deskto
 `storage`
 
 ```
-Stores the user's own display preferences locally: the unit (px, rem or em), the light or dark theme, which edge the panel docks to, which panel sections are folded, whether the first-run steps have been seen, and the stage size last used. After an update from Design Tool 1.x it also stores one flag, so a one-time note about the new name can be shown and then dismissed. No browsing data is stored and nothing is transmitted.
+Stores the user's own display preferences locally: the unit (px, rem or em), the light or dark theme, which edge the panel docks to, which panel sections are folded, whether the first-run steps have been seen, and the stage size and zoom last used. After an update from Design Tool 1.x it also stores one flag, so a one-time note about the new name can be shown and then dismissed. No browsing data is stored and nothing is transmitted.
 ```
 
 **Data usage disclosures**
@@ -155,7 +161,7 @@ https://offpx.com/privacy
 
 ## Access tab
 
-**Test instructions** (500 character limit, this is 486)
+**Test instructions** (500 character limit, this is 497)
 
 Only reviewers see this. It walks them to the framing permission on a site
 that refuses framing, so the reason for it is obvious.
@@ -164,7 +170,7 @@ that refuses framing, so the reason for it is obvious.
 No login needed.
 1. Open https://github.com (it refuses framing).
 2. Click the Offpx toolbar icon or press Option+Shift+I (Alt+Shift+I on Windows). The page loads on a stage beside the panel.
-3. Click Mobile or Tablet to resize. Try rotate, or drag the frame edge.
+3. Click Mobile or Tablet. Drag the frame edge to resize, or use + and - to zoom.
 4. Click Inspect and hover text to read styles. Click one element, hold Option/Alt and hover another to measure.
 5. Click the icon again to turn it off. The framing rule is removed.
 No network requests. Settings stay local.
@@ -215,3 +221,4 @@ Store rejects an upload whose version is not higher than the published one.
 | 1.1.0 | Design token names, media format and aspect ratio, both sides of a measurement, folded shortcuts, Obsidian and Paper palettes |
 | 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Published 7 December 2026 |
 | 2.0.1 | Measure with Option (Alt on Windows); Cmd or Ctrl only selects through overlays. The stage frame takes the page's own background, so dark sites no longer flash white while scrolling or resizing. Smoother edge drag. Published 13 December 2026 |
+| 2.1.0 | Zoom the stage frame, 25% to 300%, from the toolbar, by pinch or Cmd / Ctrl + scroll, or by dragging the corner. The page keeps its size. Not yet submitted |
