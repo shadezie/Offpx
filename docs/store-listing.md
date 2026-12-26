@@ -38,8 +38,6 @@ Catch the pixel that's off, before your users do. Measure, inspect and check any
 **Detailed description**
 
 ```
-Formerly Design Tool. Same tool, new name, and a lot more.
-
 Offpx finds where the build drifted from the design.
 
 It inspects live websites: it measures spacing, reveals type, colour and layout properties, and tests responsive layouts at any screen size. It is made for designers and front-end teams who notice the pixel that is off.
@@ -52,16 +50,6 @@ NEW IN 2.1
 
 • Zoom the device frame from 25% to 300%, with the buttons, a pinch, or by dragging its corner
 • The page keeps its real width at every zoom, so breakpoints never move and text stays sharp
-
-NEW IN 2.0
-
-Design Tool is now Offpx. If you had Design Tool, you already have Offpx: your settings and the Option+Shift+I shortcut carry over.
-
-• A stage: the page is framed at mobile, tablet, desktop or large desktop size, or any size you type, drag or rotate
-• A docked side panel in place of the floating card
-• Interact and Inspect modes, so you can use the page, then measure it
-• Measurement only while you hold Option (Alt on Windows), so a hover never gets in the way
-• A new look in light and dark, and a new name
 
 WHAT YOU GET
 
