@@ -745,7 +745,8 @@ input.field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .guide li.is-now { color: var(--text); }
 .guide .guide-done { margin-top: 12px; background: var(--text); color: var(--bg); }
 @media (hover: hover) and (pointer: fine) {
-  .guide .guide-done:hover { opacity: 0.88; }
+  /* The plain button's hover is a grey well, which would swallow this text. */
+  .guide .guide-done:hover { background: color-mix(in srgb, var(--text) 84%, var(--bg)); }
 }
 
 .notice {

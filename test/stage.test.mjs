@@ -127,6 +127,19 @@ const ask = (kind, arg) =>
           }
           if (kind === 'pressed') return root.querySelector('.seg [aria-pressed="true"]')?.textContent;
           if (kind === 'animations') return root.querySelector('.turn')?.getAnimations().length ?? 0;
+          if (kind === 'ratio') {
+            // Contrast of a node's text on its own background, as painted.
+            const css = getComputedStyle(root.querySelector(arg));
+            const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+            const lum = (colour) => {
+              c.fillStyle = colour;
+              c.fillRect(0, 0, 1, 1);
+              const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const [hi, lo] = [lum(css.color), lum(css.backgroundColor)].sort((x, y) => y - x);
+            return (hi + 0.05) / (lo + 0.05);
+          }
           if (kind === 'textOf') return root.querySelector(arg)?.textContent;
           if (kind === 'press') return root.querySelector(arg).click();
           if (kind === 'pan') {
@@ -244,6 +257,19 @@ await press('.mode-inspect');
 // ---- inspecting through the frame -----------------------------------------
 await glide(await point('#hero-title', 120, 24));
 check('hovering inside the frame reads the element', (await ask('text')).includes('h1#hero-title'));
+
+// "Got it" is solid, so hovering must not give it the plain button's grey.
+for (const theme of ['dark', 'light']) {
+  const done = await ask('rect', '.guide-done');
+  await page.mouse.move(done.cx, done.cy, { steps: 4 });
+  await page.waitForTimeout(300);
+  const ratio = await ask('ratio', '.guide-done');
+  check(`Got it stays readable on hover, ${theme}`, ratio > 7, ratio.toFixed(1));
+  await page.screenshot({ path: `${OUT}/guide-hover-${theme}.png`, clip: { x: done.x - 30, y: done.y - 200, width: 370, height: 260 } });
+  await ask('press', '.theme');
+  await page.waitForTimeout(250);
+}
+await glide(await point('#hero-title'));
 
 // Unpainted parts of the page show the frame behind it. In a fixed white that
 // was a one-frame white flash on dark pages while scrolling or resizing.
