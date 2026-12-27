@@ -209,4 +209,4 @@ Store rejects an upload whose version is not higher than the published one.
 | 1.1.0 | Design token names, media format and aspect ratio, both sides of a measurement, folded shortcuts, Obsidian and Paper palettes |
 | 2.0.0 | Design Tool renamed Offpx, shipped as an update to the same listing. Side panel, stage with device sizes and rotate, measure on Cmd/Ctrl, new palette, type and icons, logo links to offpx.com, one-time "Design Tool is now Offpx" note for 1.x users. Published 7 December 2026 |
 | 2.0.1 | Measure with Option (Alt on Windows); Cmd or Ctrl only selects through overlays. The stage frame takes the page's own background, so dark sites no longer flash white while scrolling or resizing. Smoother edge drag. Published 13 December 2026 |
-| 2.1.0 | Zoom the stage frame, 25% to 300%, from the toolbar, by pinch or Cmd / Ctrl + scroll, or by dragging the corner. The page keeps its size. Not yet submitted |
+| 2.1.0 | Zoom the stage frame, 25% to 300%, from the toolbar, by pinch or Cmd / Ctrl + scroll, or by dragging the corner. The page keeps its size. Published 27 December 2026 |
